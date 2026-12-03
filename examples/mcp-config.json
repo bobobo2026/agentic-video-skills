@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agentic-video-skills": {
+      "command": "python3",
+      "args": ["/path/to/agentic-video-skills/mcp_server/server.py"]
+    }
+  }
+}

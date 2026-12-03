@@ -1,0 +1,154 @@
+<div align="center">
+
+<img src="./assets/architecture-banner.svg" alt="Agentic Video Skills Architecture" width="100%" />
+
+# Agentic Video Skills
+
+**1 Orchestrator + 6 Specialized Stage Subagents + Self-Evolving `SKILL.md` + Zero-Dependency Python MCP Server**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg?style=flat-square)](./LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-34D399.svg?style=flat-square)](https://www.python.org/)
+[![MCP Compatible](https://img.shields.io/badge/MCP-stdio%20JSON--RPC%202.0-A855F7.svg?style=flat-square)](https://modelcontextprotocol.io/)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-F59E0B.svg?style=flat-square)](#-zero-dependency-mcp-server)
+
+**English** · [简体中文](./README_ZH.md)
+
+</div>
+
+---
+
+## Why Single-Prompt Video Agents Fail
+
+Asking a single monolithic AI session to *"research a topic, write a script, generate TTS, render 1080p motion graphics, design a thumbnail, and publish across 5 platforms"* reliably fails in production:
+
+1. **Context Drift & Forgotten Rules**: By the time the agent finishes rendering video frames, it forgets the SEO constraints, aspect-ratio safe zones, or platform-specific title rules you gave it 40 turns ago.
+2. **Hallucinated Keywords & Dead Hashtags**: Without live search tooling, models invent academic jargon hashtags (`#PostQuantumCryptographyPQC`) that zero real humans search, and copy-paste identical captions across YouTube, Bilibili, Xiaohongshu, Douyin, and WeChat Channels (even leaking competitor brand names!).
+3. **Flat, Generic "2D Card Grid" Visuals**: Left unchecked, coding agents default to static rounded boxes with linear fade-ins instead of focal hierarchy, true camera motion, and tactile spring physics.
+4. **Grading Its Own Homework**: When the same agent that rendered the video also "reviews" it, it rationalizes clipped text, missing glyphs (`□`), bad audio loudness, and disk-bloating temp frame dumps.
+
+**`agentic-video-skills` fixes this at the architecture level**: it splits production into **1 Control-Plane Orchestrator + 6 isolated Stage Subagents**, enforces **Athlete/Referee separation** with a hard **`<85` score bounce-back loop**, pairs evolving **`SKILL.md` muscle memory** with a **zero-dependency MCP Server**, and automatically writes newly caught bugs back into the responsible skill so the studio gets permanently sharper with every episode.
+
+---
+
+## MCP (Hands) vs. Skills (Muscle Memory)
+
+Most AI repos pick only one side of the equation. Production video engineering needs **both**:
+
+| Layer | Role in Studio | What It Provides | Included Here |
+| :--- | :--- | :--- | :--- |
+| **MCP Server** (`mcp_server/`) | **The Hands (Deterministic Tools)** | Live network queries, strict regex compliance audits, JSONL evaluation ledger writes, safe filesystem debris pruning | 4 stdlib-only Python tools over JSON-RPC 2.0 `stdio` |
+| **Agent Skills** (`.agents/skills/`) | **Muscle Memory & Evolving Playbooks** | Stage boundaries, anti-flatness visual direction, 2-second hook math, GPU safety rails, and **battle-tested pitfall checklists upgraded by QA** | 7 drop-in `SKILL.md` playbooks (`agent-00` .. `agent-06`) |
+
+> **Compatibility**: Works out of the box with **Claude Code**, **Antigravity**, **Cursor**, **Codex**, and **Claude Desktop**.
+
+---
+
+## The 1 + 6 Specialized Agent Roster
+
+| Agent | Skill Path | Core Mandate | Key Guardrails |
+| :--- | :--- | :--- | :--- |
+| **00 · Orchestrator** | [`agent-00-orchestrator/SKILL.md`](./.agents/skills/agent-00-orchestrator/SKILL.md) | Control Plane only — aligns the single core **Soul**, deduplicates visual style, enforces WIP cap, dispatches briefs | Never edits frames/copy directly; never accepts self-graded work |
+| **01 · SEO & Research** | [`agent-01-seo-research/SKILL.md`](./.agents/skills/agent-01-seo-research/SKILL.md) | Primary-source fact verification, compliance redlines, and live search autocomplete mining | Mandatory `fetch_search_autocomplete`; zero hallucinated keywords; 2-layer search phrase vs `#hashtag` split |
+| **02 · Script & Hook** | [`agent-02-script-hook/SKILL.md`](./.agents/skills/agent-02-script-hook/SKILL.md) | Translates the Soul into high-retention conversational scripts + TTS-ready tracks | 2-second curiosity gap; exact sweet-spot word counts; zero AI clichés; acronym TTS tokenization |
+| **03 · Voice & Sound** | [`agent-03-voice-sound/SKILL.md`](./.agents/skills/agent-03-voice-sound/SKILL.md) | Neural TTS synthesis, genre-matched tempo/emotion curves, procedural Foley, mastering | Exclusive GPU mutex lock (prevents OOM/crashes with Chromium); `-16.0 ± 0.4 LUFS` two-pass `loudnorm` |
+| **04 · Visual & Cover** | [`agent-04-visual-cover/SKILL.md`](./.agents/skills/agent-04-visual-cover/SKILL.md) | Cinema-grade motion direction (v1.4) + high-contrast thumbnails targeting `>= 16% CTR` | Bans flat 2D card grids; enforces `10:1` hero scale hierarchy, Z-axis dolly/whip-pan, 2nd-order spring physics, safe zones & light-canvas alpha compositing |
+| **05 · Platform Copy** | [`agent-05-platform-copy/SKILL.md`](./.agents/skills/agent-05-platform-copy/SKILL.md) | Algorithm-native packaging for YouTube, Bilibili, Xiaohongshu, Douyin, and WeChat Channels | Strict platform isolation; `<= 50%` tag overlap; zero competitor brand leaks; WeChat Channels zero-punctuation short title |
+| **06 · QA Gatekeeper** | [`agent-06-qa-eval/SKILL.md`](./.agents/skills/agent-06-qa-eval/SKILL.md) | Independent referee & evolution officer — scores Stages `01–05` on a 100-pt rubric | Any stage `< 85` triggers targeted bounce-back; new failure modes auto-upgrade `SKILL.md`; purges build debris on approval |
+
+---
+
+## Zero-Dependency MCP Server
+
+`mcp_server/server.py` implements standard **MCP JSON-RPC 2.0 over `stdio`** (`initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`) using **Python 3.10+ standard library only** — no `pip install`, no fragile SDK version mismatches, instant cold start.
+
+### Exposed Tools
+
+1. **`fetch_search_autocomplete(seeds, lang)`**
+   - Concurrently queries live autocomplete endpoints across **YouTube, Bilibili, Baidu, and Bing**, automatically expanding `"how / why"` (English) or `"怎么 / 为什么"` (Chinese) pain-point queries.
+   - Flags zero-hit academic seeds immediately so agents pivot to real human search phrasing.
+
+2. **`audit_platform_copy(markdown_text)`**
+   - Deterministically catches cross-platform brand leaks (e.g., Douyin copy/tags mentioning Xiaohongshu), fabricated `>9`-character dead hashtags, pairwise hashtag overlap `> 50%` or `> 3` tags, outbound URL/solicitation violations, title length overflows, WeChat Channels disallowed punctuation, YouTube `<`/`>` angle brackets, and AI cliché phrases.
+
+3. **`record_stage_evaluation(work_id, scores, blocked_issues, ledger_path)`**
+   - Appends structured QA verdicts to `data/agent_evals.jsonl`, computes `min_score` and `avg_score`, and returns `"APPROVED"` (all `>= 85`) or `"REJECTED_REWORK_REQUIRED"` with exact `rework_targets` sorted by lowest score.
+
+4. **`clean_build_debris(project_dir, mode, min_age_minutes)`**
+   - Protects all reproducible foundations (`*.py`, `*.ts`, `*.tsx`, `*.json`, `*.srt`, `assets/`, covers, verified master `.mp4`/`.mov` `>= 300 KB`) while safely previewing (`mode="plan"`) or removing (`mode="run"`) `frames/`, `_segs/`, `*_v.mp4`, loose TTS `audio/segments/*.wav`, and per-episode duplicate `node_modules/`.
+
+---
+
+## 30-Second Quick Start
+
+### 1. Clone & Install Skills into Your Video Project
+
+```bash
+git clone https://github.com/bobobo2026/agentic-video-skills.git
+cd agentic-video-skills
+
+# Install all 7 SKILL.md playbooks into your project's .agents/skills/
+# (and optionally symlink .claude/skills/ for Claude Code)
+bash scripts/install.sh /path/to/your-project
+```
+
+### 2. Mount the Zero-Dependency MCP Server
+
+Add this to your **Claude Desktop**, **Claude Code** (`.mcp.json`), **Cursor**, or **Antigravity** MCP configuration (also available at [`examples/mcp-config.json`](./examples/mcp-config.json)):
+
+```json
+{
+  "mcpServers": {
+    "agentic-video-skills": {
+      "command": "python3",
+      "args": ["/path/to/agentic-video-skills/mcp_server/server.py"]
+    }
+  }
+}
+```
+
+### 3. Verify Everything Locally
+
+```bash
+# Run the full unit test suite (including end-to-end MCP stdio JSON-RPC handshake)
+python3 -m unittest discover -s tests -v
+
+# Try the runnable 6-stage + <85 bounce-back workflow demo
+python3 examples/run_6stage_workflow.py --demo
+```
+
+---
+
+## Repository Structure
+
+```text
+agentic-video-skills/
+├── .agents/skills/
+│   ├── agent-00-orchestrator/SKILL.md   # Control-plane router, soul alignment & WIP cap
+│   ├── agent-01-seo-research/SKILL.md   # Fact-checking & live autocomplete mining
+│   ├── agent-02-script-hook/SKILL.md    # 2s hook, duration math & TTS tokenization
+│   ├── agent-03-voice-sound/SKILL.md    # GPU mutex lock, Foley & -16 LUFS mastering
+│   ├── agent-04-visual-cover/SKILL.md   # v1.4 3D focus camera, springs & 16% CTR cover
+│   ├── agent-05-platform-copy/SKILL.md  # 5-platform native packaging & tag isolation
+│   └── agent-06-qa-eval/SKILL.md        # Independent <85 gatekeeper & skill evolution
+├── assets/
+│   └── architecture-banner.svg          # Vector system architecture diagram
+├── examples/
+│   ├── mcp-config.json                  # Drop-in MCP client config snippet
+│   └── run_6stage_workflow.py           # 6-stage pipeline + <85 bounce-back example
+├── mcp_server/
+│   ├── server.py                        # Zero-dep JSON-RPC 2.0 over stdio MCP server
+│   └── tools.py                         # 4 deterministic guardrail tools
+├── scripts/
+│   └── install.sh                       # 30-second project installer
+├── tests/
+│   └── test_mcp_and_tools.py            # Automated tests for all 4 tools + MCP stdio
+├── LICENSE                              # MIT
+├── README.md
+└── README_ZH.md
+```
+
+---
+
+## License
+
+MIT License — see [LICENSE](./LICENSE) for details.

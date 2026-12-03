@@ -1,0 +1,120 @@
+<div align="center">
+
+<img src="./assets/architecture-banner.svg" alt="Agentic Video Skills 架构图" width="100%" />
+
+# Agentic Video Skills（多智能体视频生产技能与 MCP 套件）
+
+**1 个主控路由大脑 + 6 个专职环节子 Agent + 独立裁判 `<85 分` 驳回重做 + `SKILL.md` 自进化闭环 + 零依赖 Python MCP Server**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg?style=flat-square)](./LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-34D399.svg?style=flat-square)](https://www.python.org/)
+[![MCP Compatible](https://img.shields.io/badge/MCP-stdio%20JSON--RPC%202.0-A855F7.svg?style=flat-square)](https://modelcontextprotocol.io/)
+[![Zero Dependencies](https://img.shields.io/badge/依赖-零第三方包(纯标准库)-F59E0B.svg?style=flat-square)](#-零依赖-python-mcp-server)
+
+[English](./README.md) · **简体中文**
+
+</div>
+
+---
+
+## 为什么「单 Prompt 视频 Agent」在实战中总是翻车？
+
+如果你试图让一个单一会话、单一 Prompt 的 AI 一次性完成 *“查资料 → 写脚本 → 配音 → 渲染 1080p 动效 → 做封面 → 写 5 个平台文案”*，几乎必然在 4 大顽疾上崩盘：
+
+1. **上下文漂移与规则失忆**：写到第 40 轮渲染画面时，AI 早就忘了开头交代的字数甜点区间、竖屏安全区或平台违禁词。
+2. **拍脑袋生造「死标签」与跨平台串味**：没有真实搜索工具时，模型会自造 12 个字没人搜的学术假标签，甚至把小红书文案原封不动复制进抖音、视频号（带着 `#小红书` 标签直接限流）。
+3. **平庸扁平的「2D 卡片平铺」画面**：缺乏强约束的视觉导演规则，AI 会惯性画出满屏等大的静态圆角框 + 匀速淡入，毫无焦点重心与物理质感。
+4. **既当运动员又当裁判员**：同一个上下文自己生成、自己验收，永远会替自己漏掉缺字方块（`□`）、字幕压边、响度超标和几 GB 的序列帧磁盘垃圾。
+
+**`agentic-video-skills` 从架构层面根治这 4 个问题**：将视频流水线拆解为 **1 个控制面主控 + 6 个上下文隔离的专职子 Agent**，强制执行 **运动员与裁判员彻底分离（任一环节 `<85 分` 精准驳回返工）**，用 **MCP 工具（手脚）** 补齐实时联网与硬规则校验，并把每次拦截到的新坑写回对应 `SKILL.md`，让整条生产线越拍越强。
+
+---
+
+## MCP（手脚工具） vs Skills（肌肉记忆与自进化错题本）
+
+只给工具没有方法论，Agent 依然会做出平庸内容；只写长 Prompt 没有确定性校验，Agent 依然会幻觉违规。本仓库采用 **Skills + MCP 双模协同**：
+
+| 层次 | 定位 | 解决什么问题 | 本仓库内置 |
+| :--- | :--- | :--- | :--- |
+| **MCP Server** (`mcp_server/`) | **确定性手脚（Tools）** | 实时拉取多平台搜索下拉框、正则硬审计跨平台串味与违规词、记录 `agent_evals.jsonl` 评分台账、安全清理构建杂物 | 4 个纯 Python 标准库工具（JSON-RPC 2.0 over `stdio`） |
+| **Agent Skills** (`.agents/skills/`) | **肌肉记忆与进化错题本** | 严格角色边界、焦点视觉导演 v1.4、前 2 秒黄金钩子、GPU 互斥防死机护栏，以及 **QA 持续回写升级的历史踩坑铁律** | 7 套即插即用 `SKILL.md`（`agent-00` ~ `agent-06`） |
+
+> **全面兼容**：原生支持 **Claude Code**、**Antigravity**、**Cursor**、**Codex** 及 **Claude Desktop**。
+
+---
+
+## 1 + 6 专职 Agent 矩阵
+
+| 角色 | Skill 文件 | 核心职责 | 必守硬护栏 |
+| :--- | :--- | :--- | :--- |
+| **00 · 主控大脑** | [`agent-00-orchestrator/SKILL.md`](./.agents/skills/agent-00-orchestrator/SKILL.md) | 纯控制面：先对齐唯一「灵魂」、按历史记录排重视觉风格、管 WIP 限产、派发精简任务单 | 绝不越俎代庖改画面/文案；绝不接受运动员自评 |
+| **01 · 调研与 SEO** | [`agent-01-seo-research/SKILL.md`](./.agents/skills/agent-01-seo-research/SKILL.md) | 一手文献/古籍/论文核查、敏感词排雷、多平台实时搜索下拉框长尾词挖掘 | 强制调用 `fetch_search_autocomplete`；严禁脑补假词；搜索短句与 `#话题池` 严格分层 |
+| **02 · 脚本与钩子** | [`agent-02-script-hook/SKILL.md`](./.agents/skills/agent-02-script-hook/SKILL.md) | 将确认的「灵魂」转译为高留存口播稿与 TTS 标注稿 | 前 2 秒反差好奇缺口；精确甜点档字数控制；清零 AI 朗诵套话；英文缩写防吞字分词 |
+| **03 · 配音与声学** | [`agent-03-voice-sound/SKILL.md`](./.agents/skills/agent-03-voice-sound/SKILL.md) | 本地拟真 TTS 合成、按题材定制微情绪与变速、物理建模 Foley 拟音、母带响度校准 | GPU 文件排他锁（防止与无头浏览器并发 OOM）；FFmpeg 两遍 `loudnorm` 锁死 `-16.0 ± 0.4 LUFS` |
+| **04 · 视觉与封面** | [`agent-04-visual-cover/SKILL.md`](./.agents/skills/agent-04-visual-cover/SKILL.md) | 焦点视觉导演（v1.4）+ 瞄准 `>= 16% CTR` 的高反差封面体系 | 禁用扁平 2D 卡片平铺；强制 `10:1` 主次尺度差、真 Z 轴推拉甩镜、二阶弹簧碰撞震感、1080p 预览与浅底真 Alpha 合成 |
+| **05 · 多平台运营** | [`agent-05-platform-copy/SKILL.md`](./.agents/skills/agent-05-platform-copy/SKILL.md) | YouTube / B站 / 小红书 / 抖音 / 微信视频号五平台独立原生包装 | 各平台词库完全隔离；国内平台 `#标签` 重合率 `<= 50%`；视频号短标题 6–10 字零标点；YouTube 禁 `<` `>` |
+| **06 · 独立总审校** | [`agent-06-qa-eval/SKILL.md`](./.agents/skills/agent-06-qa-eval/SKILL.md) | 独立铁面裁判 & 能力进化官：逐帧审查成片/封面/文案，给前 5 个 Agent 百分制打分 | 任一环节 `< 85 分` 定向驳回返工；新坑自动写回对应 `SKILL.md` 升级版本；准出自动清理构建杂物 |
+
+---
+
+## 零依赖 Python MCP Server
+
+`mcp_server/server.py` 仅依赖 **Python 3.10+ 标准库**（无需安装任何第三方依赖，无环境冲突），原生实现标准 MCP 协议（`initialize`、`notifications/initialized`、`ping`、`tools/list`、`tools/call`），直接暴露 4 个高价值工具：
+
+1. **`fetch_search_autocomplete(seeds, lang)`**
+   - 并发拉取 **YouTube / B站 / 百度 / Bing** 实时搜索下拉框联想词，自动展开「为什么 / 怎么」或「why / how」痛点问句。
+   - 若词根过于书面生僻返回 0 联想，立即告警提示换大众口语词根。
+
+2. **`audit_platform_copy(markdown_text)`**
+   - 自动扫描跨平台标签/正文串味（如抖音出现小红书词）、`> 9` 字自造无人搜死标签、跨平台标签重合度超标（`> 3` 个或 `> 50%`）、外链导流违规词、各平台标题字数与视频号短标题标点越界、YouTube 禁用的 `<` / `>` 尖括号，以及 AI 朗诵腔套话。
+
+3. **`record_stage_evaluation(work_id, scores, blocked_issues, ledger_path)`**
+   - 追加写入 `agent_evals.jsonl` 评分台账，自动计算最低分与均分，直接判定 `APPROVED`（全员 `>= 85`）或 `REJECTED_REWORK_REQUIRED` 并点名需要返工的子 Agent。
+
+4. **`clean_build_debris(project_dir, mode, min_age_minutes)`**
+   - 严格保护源码（`*.py`/`*.ts`/`*.tsx`/`*.json`/`*.srt`）、时间轴、素材、封面与有效成片基座，支持 `mode="plan"` 预览或 `mode="run"` 安全清理 `frames/`、`_segs/`、`*_v.mp4`、散碎配音 `audio/segments/*.wav` 与单集重复 `node_modules/`。
+
+---
+
+## 30 秒一键安装与挂载
+
+### 1. 克隆并将 7 套 Skill 安装到你的视频项目
+
+```bash
+git clone https://github.com/bobobo2026/agentic-video-skills.git
+cd agentic-video-skills
+
+# 一键安装 .agents/skills/ 到目标项目（可选同步软链到 .claude/skills/）
+bash scripts/install.sh /path/to/your-project
+```
+
+### 2. 在 Claude Desktop / Cursor / Claude Code / Antigravity 中挂载 MCP
+
+将以下配置粘贴到你的 MCP 配置文件中（示例见 [`examples/mcp-config.json`](./examples/mcp-config.json)）：
+
+```json
+{
+  "mcpServers": {
+    "agentic-video-skills": {
+      "command": "python3",
+      "args": ["/path/to/agentic-video-skills/mcp_server/server.py"]
+    }
+  }
+}
+```
+
+### 3. 本地实跑测试与工作流演示
+
+```bash
+# 运行完整自动化单测（含真实 MCP stdio JSON-RPC 端到端握手测试）
+python3 -m unittest discover -s tests -v
+
+# 运行 6 环节 + <85 驳回闭环演示脚本
+python3 examples/run_6stage_workflow.py --demo
+```
+
+---
+
+## 开源协议
+
+本项目基于 [MIT License](./LICENSE) 开源，欢迎 Fork、魔改并贡献更多平台规则与视觉导演配方！
