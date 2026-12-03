@@ -4,7 +4,7 @@
 
 # Agentic Video Skills
 
-**1 Orchestrator + 6 Specialized Stage Subagents + Self-Evolving `SKILL.md` + Zero-Dependency Python MCP Server**
+**1 Orchestrator + 7 Specialized Stage Subagents + Closed-Loop Retro Flywheel + Self-Evolving `SKILL.md` + Zero-Dependency Python MCP Server**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg?style=flat-square)](./LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-34D399.svg?style=flat-square)](https://www.python.org/)
@@ -36,18 +36,19 @@ Most AI repos pick only one side of the equation. Production video engineering n
 
 | Layer | Role in Studio | What It Provides | Included Here |
 | :--- | :--- | :--- | :--- |
-| **MCP Server** (`mcp_server/`) | **The Hands (Deterministic Tools)** | Live network queries, strict regex compliance audits, JSONL evaluation ledger writes, safe filesystem debris pruning | 4 stdlib-only Python tools over JSON-RPC 2.0 `stdio` |
-| **Agent Skills** (`.agents/skills/`) | **Muscle Memory & Evolving Playbooks** | Stage boundaries, anti-flatness visual direction, 2-second hook math, GPU safety rails, and **battle-tested pitfall checklists upgraded by QA** | 7 drop-in `SKILL.md` playbooks (`agent-00` .. `agent-06`) |
+| **MCP Server** (`mcp_server/`) | **The Hands (Deterministic Tools)** | Pre-kickoff data-driven format selection & `>=3-day` post-publish retro, live search autocomplete, strict copy compliance audits, JSONL QA ledger writes, safe debris pruning | 5 stdlib-only Python tools over JSON-RPC 2.0 `stdio` |
+| **Agent Skills** (`.agents/skills/`) | **Muscle Memory & Evolving Playbooks** | Stage boundaries, pre-kickoff retro strategy, anti-flatness visual direction, 2-second hook math, GPU safety rails, and **battle-tested pitfall checklists upgraded by QA** | 8 drop-in `SKILL.md` playbooks (`agent-00` .. `agent-07`) |
 
 > **Compatibility**: Works out of the box with **Claude Code**, **Antigravity**, **Cursor**, **Codex**, and **Claude Desktop**.
 
 ---
 
-## The 1 + 6 Specialized Agent Roster
+## The 1 + 7 Closed-Loop Agent Roster
 
 | Agent | Skill Path | Core Mandate | Key Guardrails |
 | :--- | :--- | :--- | :--- |
-| **00 · Orchestrator** | [`agent-00-orchestrator/SKILL.md`](./.agents/skills/agent-00-orchestrator/SKILL.md) | Control Plane only — aligns the single core **Soul**, deduplicates visual style, enforces WIP cap, dispatches briefs | Never edits frames/copy directly; never accepts self-graded work |
+| **00 · Orchestrator** | [`agent-00-orchestrator/SKILL.md`](./.agents/skills/agent-00-orchestrator/SKILL.md) | Control Plane only — aligns the single core **Soul**, enforces WIP cap, dispatches briefs | Never edits frames/copy directly; never accepts self-graded work |
+| **07 · Retro & Kickoff Strategy** | [`agent-07-retro-strategy/SKILL.md`](./.agents/skills/agent-07-retro-strategy/SKILL.md) | Dual-end flywheel strategist — runs **Stage 0 pre-kickoff attribute selection** & **`>=3-day` post-publish retro attribution** | Bans judging `<3-day` data; enforces last-3 style dedup; picks 1 falsifiable A/B variable; flags high-retention/low-CTR thumbnail reworks |
 | **01 · SEO & Research** | [`agent-01-seo-research/SKILL.md`](./.agents/skills/agent-01-seo-research/SKILL.md) | Primary-source fact verification, compliance redlines, and live search autocomplete mining | Mandatory `fetch_search_autocomplete`; zero hallucinated keywords; 2-layer search phrase vs `#hashtag` split |
 | **02 · Script & Hook** | [`agent-02-script-hook/SKILL.md`](./.agents/skills/agent-02-script-hook/SKILL.md) | Translates the Soul into high-retention conversational scripts + TTS-ready tracks | 2-second curiosity gap; exact sweet-spot word counts; zero AI clichés; acronym TTS tokenization |
 | **03 · Voice & Sound** | [`agent-03-voice-sound/SKILL.md`](./.agents/skills/agent-03-voice-sound/SKILL.md) | Neural TTS synthesis, genre-matched tempo/emotion curves, procedural Foley, mastering | Exclusive GPU mutex lock (prevents OOM/crashes with Chromium); `-16.0 ± 0.4 LUFS` two-pass `loudnorm` |
@@ -75,6 +76,10 @@ Most AI repos pick only one side of the equation. Production video engineering n
 
 4. **`clean_build_debris(project_dir, mode, min_age_minutes)`**
    - Protects all reproducible foundations (`*.py`, `*.ts`, `*.tsx`, `*.json`, `*.srt`, `assets/`, covers, verified master `.mp4`/`.mov` `>= 300 KB`) while safely previewing (`mode="plan"`) or removing (`mode="run"`) `frames/`, `_segs/`, `*_v.mp4`, loose TTS `audio/segments/*.wav`, and per-episode duplicate `node_modules/`.
+
+5. **`advise_retro_and_kickoff(ledger_csv_path, channel, mode, min_maturity_days, wip_cap)`**
+   - **`mode="kickoff"` (Before Stage 01)**: Reads historical matured episodes to select optimal duration buckets, deduplicate visual styles against the last 3 episodes, enforce WIP inventory caps, and pick the highest-leverage single A/B variable (`n=2` cohorts one sample away from `n>=3` statistical significance).
+   - **`mode="retro"` (Post-Publish Review)**: Filters out `< 3-day` maturing videos, extracts verified laws (`n >= 3` and `>= 30%` lead), flags high-completion / low-CTR episodes for fast thumbnail swaps, and attributes metric drops back to Stages `01–05`.
 
 ---
 

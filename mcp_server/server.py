@@ -25,6 +25,7 @@ if __package__ in (None, ""):
 
 from mcp_server import __version__
 from mcp_server.tools import (
+    advise_retro_and_kickoff,
     audit_platform_copy,
     clean_build_debris,
     fetch_search_autocomplete,
@@ -158,6 +159,45 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "required": ["project_dir"],
         },
     },
+    {
+        "name": "advise_retro_and_kickoff",
+        "description": (
+            "Agent 07 closed-loop data advisor: in 'kickoff' mode, selects highest-win-rate format attributes, "
+            "deduplicates visual styles against the last 3 episodes, checks WIP caps, and picks a single A/B variable "
+            "before Stage 01 begins; in 'retro' mode, reviews >=3-day matured releases and attributes bottlenecks to Stages 01-05."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "ledger_csv_path": {
+                    "type": "string",
+                    "description": "Path to the CSV release ledger.",
+                },
+                "channel": {
+                    "type": "string",
+                    "default": "default",
+                    "description": "Channel name filter (or 'all').",
+                },
+                "mode": {
+                    "type": "string",
+                    "enum": ["kickoff", "retro"],
+                    "default": "kickoff",
+                    "description": "'kickoff' for pre-production attribute selection, 'retro' for >=3-day post-publish review.",
+                },
+                "min_maturity_days": {
+                    "type": "number",
+                    "default": 3.0,
+                    "description": "Minimum days since publish before an episode is included in matured statistics.",
+                },
+                "wip_cap": {
+                    "type": "integer",
+                    "default": 5,
+                    "description": "Maximum ready-unposted episodes allowed before pausing routine production.",
+                },
+            },
+            "required": ["ledger_csv_path"],
+        },
+    },
 ]
 
 
@@ -187,6 +227,14 @@ def _dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             project_dir=arguments.get("project_dir", ""),
             mode=arguments.get("mode", "plan"),
             min_age_minutes=arguments.get("min_age_minutes", 30),
+        )
+    if name == "advise_retro_and_kickoff":
+        return advise_retro_and_kickoff(
+            ledger_csv_path=arguments.get("ledger_csv_path", ""),
+            channel=arguments.get("channel", "default"),
+            mode=arguments.get("mode", "kickoff"),
+            min_maturity_days=arguments.get("min_maturity_days", 3.0),
+            wip_cap=arguments.get("wip_cap", 5),
         )
     raise KeyError(f"Unknown tool: {name}")
 

@@ -4,7 +4,7 @@
 
 # Agentic Video Skills（多智能体视频生产技能与 MCP 套件）
 
-**1 个主控路由大脑 + 6 个专职环节子 Agent + 独立裁判 `<85 分` 驳回重做 + `SKILL.md` 自进化闭环 + 零依赖 Python MCP Server**
+**1 个主控路由大脑 + 7 个专职闭环子 Agent（含首尾复盘立项军师）+ 独立裁判 `<85 分` 驳回重做 + `SKILL.md` 自进化 + 零依赖 Python MCP Server**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg?style=flat-square)](./LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-34D399.svg?style=flat-square)](https://www.python.org/)
@@ -36,18 +36,19 @@
 
 | 层次 | 定位 | 解决什么问题 | 本仓库内置 |
 | :--- | :--- | :--- | :--- |
-| **MCP Server** (`mcp_server/`) | **确定性手脚（Tools）** | 实时拉取多平台搜索下拉框、正则硬审计跨平台串味与违规词、记录 `agent_evals.jsonl` 评分台账、安全清理构建杂物 | 4 个纯 Python 标准库工具（JSON-RPC 2.0 over `stdio`） |
-| **Agent Skills** (`.agents/skills/`) | **肌肉记忆与进化错题本** | 严格角色边界、焦点视觉导演 v1.4、前 2 秒黄金钩子、GPU 互斥防死机护栏，以及 **QA 持续回写升级的历史踩坑铁律** | 7 套即插即用 `SKILL.md`（`agent-00` ~ `agent-06`） |
+| **MCP Server** (`mcp_server/`) | **确定性手脚（Tools）** | 开片前历史胜率选型与满 3 天复盘归因、实时拉取搜索下拉框、正则硬审计跨平台串味、记录 `agent_evals.jsonl` 台账、安全清理构建杂物 | 5 个纯 Python 标准库工具（JSON-RPC 2.0 over `stdio`） |
+| **Agent Skills** (`.agents/skills/`) | **肌肉记忆与进化错题本** | 严格角色边界、开片复盘选型策略、焦点视觉导演 v1.4、前 2 秒黄金钩子、GPU 互斥防死机护栏，以及 **QA 与复盘持续回写的历史踩坑铁律** | 8 套即插即用 `SKILL.md`（`agent-00` ~ `agent-07`） |
 
 > **全面兼容**：原生支持 **Claude Code**、**Antigravity**、**Cursor**、**Codex** 及 **Claude Desktop**。
 
 ---
 
-## 1 + 6 专职 Agent 矩阵
+## 1 + 7 闭环专职 Agent 矩阵
 
 | 角色 | Skill 文件 | 核心职责 | 必守硬护栏 |
 | :--- | :--- | :--- | :--- |
-| **00 · 主控大脑** | [`agent-00-orchestrator/SKILL.md`](./.agents/skills/agent-00-orchestrator/SKILL.md) | 纯控制面：先对齐唯一「灵魂」、按历史记录排重视觉风格、管 WIP 限产、派发精简任务单 | 绝不越俎代庖改画面/文案；绝不接受运动员自评 |
+| **00 · 主控大脑** | [`agent-00-orchestrator/SKILL.md`](./.agents/skills/agent-00-orchestrator/SKILL.md) | 纯控制面：先对齐唯一「灵魂」、管 WIP 限产、派发精简任务单 | 绝不越俎代庖改画面/文案；绝不接受运动员自评 |
+| **07 · 复盘与立项军师** | [`agent-07-retro-strategy/SKILL.md`](./.agents/skills/agent-07-retro-strategy/SKILL.md) | 首尾双栖数据军师：**开片第 0 棒**选定高胜率题材/片长/排重风格/实验变量；**盘后满 3 天**复盘归因驱动 `01–05` 进化 | 严禁对 `<3 天` 未成熟数据下定论；强制近 3 条风格排重；锁定高完播低 CTR 旧片换封宝藏 |
 | **01 · 调研与 SEO** | [`agent-01-seo-research/SKILL.md`](./.agents/skills/agent-01-seo-research/SKILL.md) | 一手文献/古籍/论文核查、敏感词排雷、多平台实时搜索下拉框长尾词挖掘 | 强制调用 `fetch_search_autocomplete`；严禁脑补假词；搜索短句与 `#话题池` 严格分层 |
 | **02 · 脚本与钩子** | [`agent-02-script-hook/SKILL.md`](./.agents/skills/agent-02-script-hook/SKILL.md) | 将确认的「灵魂」转译为高留存口播稿与 TTS 标注稿 | 前 2 秒反差好奇缺口；精确甜点档字数控制；清零 AI 朗诵套话；英文缩写防吞字分词 |
 | **03 · 配音与声学** | [`agent-03-voice-sound/SKILL.md`](./.agents/skills/agent-03-voice-sound/SKILL.md) | 本地拟真 TTS 合成、按题材定制微情绪与变速、物理建模 Foley 拟音、母带响度校准 | GPU 文件排他锁（防止与无头浏览器并发 OOM）；FFmpeg 两遍 `loudnorm` 锁死 `-16.0 ± 0.4 LUFS` |
@@ -73,6 +74,10 @@
 
 4. **`clean_build_debris(project_dir, mode, min_age_minutes)`**
    - 严格保护源码（`*.py`/`*.ts`/`*.tsx`/`*.json`/`*.srt`）、时间轴、素材、封面与有效成片基座，支持 `mode="plan"` 预览或 `mode="run"` 安全清理 `frames/`、`_segs/`、`*_v.mp4`、散碎配音 `audio/segments/*.wav` 与单集重复 `node_modules/`。
+
+5. **`advise_retro_and_kickoff(ledger_csv_path, channel, mode, min_maturity_days, wip_cap)`**
+   - **`mode="kickoff"`（开片第 0 棒）**：读取满 3 天成熟历史作品，自动选出高胜率片长档位、对最近 3 条视觉风格做强制排重、检查 WIP 库存上限，并自动推荐本条最值得验证的唯一 A/B 变量（优先补齐 `n=2` 差 1 条满 3 条定论的分组）。
+   - **`mode="retro"`（盘后复盘归因）**：自动剥离 `< 3 天` 爬坡期样本，提炼显著达标规律（`n >= 3` 且领先 `>= 30%`），筛出高完播低 CTR 的旧片换封宝藏，并将流量短板精准归因至 `01–05` 号子 Agent。
 
 ---
 

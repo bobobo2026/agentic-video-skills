@@ -901,3 +901,229 @@ def clean_build_debris(
             "Cover art, assets/, models/, .git/, .agents/",
         ],
     }
+
+
+# ---------------------------------------------------------------------------
+# 5. Retro & Pre-Kickoff Strategy Advisor (Agent 07)
+# ---------------------------------------------------------------------------
+
+def _parse_float(val: Any) -> float | None:
+    if val is None:
+        return None
+    s = str(val).strip()
+    if not s:
+        return None
+    is_pct = s.endswith("%")
+    try:
+        num = float(s.rstrip("%"))
+        return num / 100.0 if is_pct else num
+    except ValueError:
+        return None
+
+
+def _duration_bucket(sec: float | None) -> str:
+    if sec is None:
+        return "unspecified"
+    if sec <= 45:
+        return "<=45s"
+    if sec <= 60:
+        return "45-60s_sweet_spot"
+    if sec <= 120:
+        return "60-120s_mid"
+    return ">120s_longform"
+
+
+def advise_retro_and_kickoff(
+    ledger_csv_path: str,
+    channel: str = "default",
+    mode: str = "kickoff",
+    min_maturity_days: float = 3.0,
+    wip_cap: int = 5,
+) -> dict[str, Any]:
+    """
+    Analyze a CSV release ledger (columns: episode_id, channel, style, series, duration_s,
+    outro_type, published_at, snapshot_at, views, ctr, completion_rate, bounce_2s, saves, follows)
+    to either:
+      - mode='kickoff': select optimal pre-production format attributes, enforce style deduplication
+        against the last 3 episodes, check WIP cap, and pick the next single A/B variable;
+      - mode='retro': run >=3-day matured post-publish review, surface high-completion/low-CTR
+        thumbnail rework candidates, and attribute bottlenecks to Stages 01-05.
+    """
+    import csv
+    import datetime as dt
+
+    csv_file = Path(ledger_csv_path).expanduser().resolve()
+    if not csv_file.is_file():
+        raise FileNotFoundError(f"Release ledger CSV not found: {csv_file}")
+
+    with csv_file.open("r", encoding="utf-8-sig", newline="") as f:
+        raw_rows = list(csv.DictReader(f))
+
+    chan_rows = [
+        r for r in raw_rows
+        if (not channel or channel == "all" or (r.get("channel") or "default") == channel)
+    ]
+
+    now = dt.datetime.now()
+    matured: list[dict[str, Any]] = []
+    maturing: list[str] = []
+    unposted_ready: list[str] = []
+    recent_episodes: list[dict[str, Any]] = []
+    seen_ep: set[str] = set()
+
+    for r in reversed(chan_rows):
+        ep = (r.get("episode_id") or "").strip()
+        if ep and ep not in seen_ep:
+            seen_ep.add(ep)
+            if len(recent_episodes) < 3:
+                recent_episodes.append({
+                    "episode_id": ep,
+                    "style": (r.get("style") or "").strip(),
+                    "series": (r.get("series") or "").strip(),
+                    "duration_s": _parse_float(r.get("duration_s")),
+                    "outro_type": (r.get("outro_type") or "").strip(),
+                })
+
+    for r in chan_rows:
+        ep = (r.get("episode_id") or "").strip()
+        pub_s = (r.get("published_at") or "").strip()
+        snap_s = (r.get("snapshot_at") or "").strip()
+        views = _parse_float(r.get("views"))
+        if not pub_s:
+            if ep and ep not in unposted_ready:
+                unposted_ready.append(ep)
+            continue
+        try:
+            pub_dt = dt.datetime.fromisoformat(pub_s[:16])
+        except ValueError:
+            continue
+        try:
+            snap_dt = dt.datetime.fromisoformat(snap_s[:16]) if snap_s else now
+        except ValueError:
+            snap_dt = now
+
+        age_days = (snap_dt - pub_dt).total_seconds() / 86400.0
+        if views is None or age_days < min_maturity_days:
+            if ep:
+                maturing.append(f"{ep} ({round(age_days, 1)}d)")
+            continue
+
+        dur = _parse_float(r.get("duration_s"))
+        matured.append({
+            "episode_id": ep,
+            "style": (r.get("style") or "unspecified").strip() or "unspecified",
+            "series": (r.get("series") or "unspecified").strip() or "unspecified",
+            "duration_bucket": _duration_bucket(dur),
+            "outro_type": (r.get("outro_type") or "unspecified").strip() or "unspecified",
+            "views": views,
+            "ctr": _parse_float(r.get("ctr")),
+            "completion_rate": _parse_float(r.get("completion_rate")),
+            "bounce_2s": _parse_float(r.get("bounce_2s")),
+            "saves": _parse_float(r.get("saves")) or 0.0,
+            "follows": _parse_float(r.get("follows")) or 0.0,
+        })
+
+    def _agg(field: str) -> list[dict[str, Any]]:
+        buckets: dict[str, dict[str, Any]] = {}
+        for item in matured:
+            k = item[field]
+            if k == "unspecified":
+                continue
+            b = buckets.setdefault(k, {"key": k, "episodes": set(), "rows": 0, "views": 0.0, "follows": 0.0, "ctrs": []})
+            b["episodes"].add(item["episode_id"])
+            b["rows"] += 1
+            b["views"] += item["views"]
+            b["follows"] += item["follows"]
+            if item["ctr"] is not None:
+                b["ctrs"].append(item["ctr"])
+        ranked = []
+        for b in buckets.values():
+            vs = max(b["views"], 1.0)
+            ranked.append({
+                "key": b["key"],
+                "n": len(b["episodes"]),
+                "avg_views": round(b["views"] / b["rows"], 1),
+                "avg_ctr_pct": round(sum(b["ctrs"]) / len(b["ctrs"]) * 100, 1) if b["ctrs"] else None,
+                "follows_per_1k": round(b["follows"] / vs * 1000, 2),
+                "episodes": sorted(b["episodes"]),
+            })
+        ranked.sort(key=lambda x: (-x["avg_views"], -x["follows_per_1k"]))
+        return ranked
+
+    styles_rank = _agg("style")
+    dur_rank = _agg("duration_bucket")
+    series_rank = _agg("series")
+    outro_rank = _agg("outro_type")
+    forbidden_styles = [x["style"] for x in recent_episodes[:2] if x.get("style")]
+
+    if mode == "kickoff":
+        dedup_styles = [g for g in styles_rank if g["key"] not in forbidden_styles]
+        ab_candidates = [
+            f"Complete 3rd sample for {dim_name}='{g['key']}' (current n=2, avg_views={g['avg_views']})"
+            for dim_name, grp in (("style", styles_rank), ("series", series_rank), ("duration", dur_rank), ("outro", outro_rank))
+            for g in grp
+            if g["n"] == 2
+        ]
+        return {
+            "mode": "kickoff",
+            "channel": channel,
+            "wip_gate": {
+                "unposted_count": len(unposted_ready),
+                "wip_cap": wip_cap,
+                "over_cap": len(unposted_ready) > wip_cap,
+                "unposted_episodes": unposted_ready,
+            },
+            "anti_homogenization": {
+                "recent_3_episodes": recent_episodes,
+                "forbidden_consecutive_styles": forbidden_styles,
+            },
+            "recommended_attributes": {
+                "best_duration_bucket": dur_rank[0] if dur_rank else None,
+                "recommended_styles_after_dedup": dedup_styles[:3],
+                "top_series": series_rank[:3],
+                "top_outro": outro_rank[0] if outro_rank else None,
+            },
+            "suggested_single_ab_variables": ab_candidates[:5] or ["Benchmark new high-contrast visual hook against channel baseline CTR (>=16%)"],
+        }
+
+    # mode == 'retro'
+    rework_tickets: list[dict[str, Any]] = []
+    stage_attributions: list[dict[str, Any]] = []
+    for item in sorted(matured, key=lambda x: -x["views"]):
+        if item["ctr"] is not None and item["ctr"] < 0.11 and (item["completion_rate"] or 0.0) >= 0.42:
+            rework_tickets.append({
+                "episode_id": item["episode_id"],
+                "owner_agent": "agent-04-visual-cover",
+                "reason": f"High completion ({round(item['completion_rate']*100,1)}%) but low CTR ({round(item['ctr']*100,1)}%) — prime thumbnail swap candidate",
+            })
+        if item["bounce_2s"] is not None and item["bounce_2s"] > 0.50:
+            stage_attributions.append({
+                "episode_id": item["episode_id"],
+                "target_agent": "agent-02-script-hook",
+                "issue": f"2s bounce rate {round(item['bounce_2s']*100,1)}% > 50% threshold — opening curiosity hook underperformed",
+            })
+        if item["views"] >= 1000 and (item["follows"] / item["views"] * 1000) < 1.5:
+            stage_attributions.append({
+                "episode_id": item["episode_id"],
+                "target_agent": "agent-05-platform-copy",
+                "issue": f"Views={int(item['views'])} but follows_per_1k={round(item['follows']/item['views']*1000,2)} — strengthen series follow CTA",
+            })
+
+    verified_laws: list[str] = []
+    for dim_label, grp in (("style", styles_rank), ("duration_bucket", dur_rank), ("series", series_rank)):
+        ok3 = [g for g in grp if g["n"] >= 3]
+        if len(ok3) >= 2 and ok3[0]["avg_views"] >= ok3[1]["avg_views"] * 1.3:
+            lead = round((ok3[0]["avg_views"] - ok3[1]["avg_views"]) / max(ok3[1]["avg_views"], 1.0) * 100)
+            verified_laws.append(
+                f"Verified ({dim_label}): '{ok3[0]['key']}' (n={ok3[0]['n']}, avg={ok3[0]['avg_views']}) outperforms '{ok3[1]['key']}' (+{lead}%)"
+            )
+
+    return {
+        "mode": "retro",
+        "channel": channel,
+        "matured_count": len({x["episode_id"] for x in matured}),
+        "maturing_excluded": sorted(set(maturing)),
+        "verified_laws": verified_laws,
+        "high_roi_thumbnail_reworks": rework_tickets,
+        "stage_agent_attributions": stage_attributions,
+    }

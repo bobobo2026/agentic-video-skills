@@ -1,3 +1,3 @@
-"""Zero-dependency Python MCP Server & deterministic guardrail tools for agentic-video-skills."""
+"""Zero-dependency MCP server and deterministic guardrail tools for Agentic Video Skills."""
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

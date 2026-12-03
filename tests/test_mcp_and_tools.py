@@ -18,6 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from mcp_server.tools import (
+    advise_retro_and_kickoff,
     audit_platform_copy,
     clean_build_debris,
     fetch_search_autocomplete,
@@ -314,6 +315,7 @@ class TestAutocompleteMockedAndMCPStdio(unittest.TestCase):
                     "audit_platform_copy",
                     "record_stage_evaluation",
                     "clean_build_debris",
+                    "advise_retro_and_kickoff",
                 ],
             )
 
@@ -363,6 +365,30 @@ class TestAutocompleteMockedAndMCPStdio(unittest.TestCase):
             payload = json.loads(parsed["result"]["content"][0]["text"])
             self.assertEqual(payload["matched_count"], 1)
             self.assertEqual(payload["items"][0]["rel_path"], "draft_v.mp4")
+
+    def test_advise_retro_and_kickoff_modes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_p = Path(tmp) / "release_ledger.csv"
+            csv_p.write_text(
+                "episode_id,channel,style,series,duration_s,outro_type,published_at,snapshot_at,views,ctr,completion_rate,bounce_2s,saves,follows\n"
+                "EP01,tech,3d_obsidian,ai_arch,52,question,2026-11-10 12:00,2026-11-15 12:00,5200,18.2%,48%,38%,310,42\n"
+                "EP02,tech,3d_obsidian,ai_arch,54,question,2026-11-12 12:00,2026-11-16 12:00,4800,17.0%,46%,40%,280,35\n"
+                "EP03,tech,3d_obsidian,ai_arch,50,summary,2026-11-14 12:00,2026-11-18 12:00,6100,19.5%,51%,35%,410,55\n"
+                "EP04,tech,flat_blueprint,deep_dive,85,summary,2026-11-16 12:00,2026-11-21 12:00,1200,8.5%,49%,54%,40,1\n"
+                "EP05,tech,flat_blueprint,deep_dive,88,summary,2026-11-18 12:00,2026-11-23 12:00,1100,9.0%,45%,52%,35,1\n"
+                "EP06,tech,flat_blueprint,deep_dive,90,summary,2026-11-20 12:00,2026-11-25 12:00,1050,8.0%,44%,55%,30,1\n"
+                "EP07,tech,kinetic_swiss,ai_arch,48,question,2026-12-03 12:00,2026-12-03 18:00,300,15.0%,50%,36%,20,4\n",
+                encoding="utf-8",
+            )
+            ko = advise_retro_and_kickoff(str(csv_p), channel="tech", mode="kickoff")
+            self.assertIn("kinetic_swiss", ko["anti_homogenization"]["forbidden_consecutive_styles"])
+            self.assertEqual(ko["recommended_attributes"]["best_duration_bucket"]["key"], "45-60s_sweet_spot")
+
+            rt = advise_retro_and_kickoff(str(csv_p), channel="tech", mode="retro")
+            self.assertEqual(rt["matured_count"], 6)
+            self.assertEqual(len(rt["maturing_excluded"]), 1)
+            self.assertTrue(any("3d_obsidian" in law for law in rt["verified_laws"]))
+            self.assertTrue(any(r["episode_id"] == "EP04" for r in rt["high_roi_thumbnail_reworks"]))
 
 
 if __name__ == "__main__":

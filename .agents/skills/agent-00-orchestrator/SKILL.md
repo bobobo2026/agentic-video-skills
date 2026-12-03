@@ -43,6 +43,7 @@ Once the Soul is locked, pick the visual system autonomously based on the ledger
 
 | Stage | Skill | Core Responsibility |
 | :--- | :--- | :--- |
+| **00-Pre / 07** | `agent-07-retro-strategy` | Pre-kickoff format/duration/style-dedup/A-B variable selection + `>=3-day` post-publish retro & stage attribution |
 | **01** | `agent-01-seo-research` | Primary-source fact verification + live autocomplete keyword mining + compliance redlines |
 | **02** | `agent-02-script-hook` | 2-second contrast hook + strict word-count/duration pacing + conversational TTS script |
 | **03** | `agent-03-voice-sound` | GPU mutex lock + micro-emotion/tempo voice synthesis + procedural Foley + `-16 LUFS` mastering |
