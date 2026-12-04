@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="./assets/architecture-banner.svg" alt="Agentic Video Skills 架构图" width="100%" />
-
 # Agentic Video Skills（多智能体视频生产技能与 MCP 套件）
 
 **1 个主控路由大脑 + 7 个专职闭环子 Agent（含首尾复盘立项军师）+ 独立裁判 `<85 分` 驳回重做 + `SKILL.md` 自进化 + 零依赖 Python MCP Server**
@@ -12,6 +10,10 @@
 [![Zero Dependencies](https://img.shields.io/badge/依赖-零第三方包(纯标准库)-F59E0B.svg?style=flat-square)](#-零依赖-python-mcp-server)
 
 [English](./README.md) · **简体中文**
+
+<br />
+
+<img src="./assets/l3-hero-demo.webp" alt="Agentic Video Skills 3D Multi-Agent Pipeline Demo" width="100%" />
 
 </div>
 
@@ -26,7 +28,7 @@
 3. **平庸扁平的「2D 卡片平铺」画面**：缺乏强约束的视觉导演规则，AI 会惯性画出满屏等大的静态圆角框 + 匀速淡入，毫无焦点重心与物理质感。
 4. **既当运动员又当裁判员**：同一个上下文自己生成、自己验收，永远会替自己漏掉缺字方块（`□`）、字幕压边、响度超标和几 GB 的序列帧磁盘垃圾。
 
-**`agentic-video-skills` 从架构层面根治这 4 个问题**：将视频流水线拆解为 **1 个控制面主控 + 6 个上下文隔离的专职子 Agent**，强制执行 **运动员与裁判员彻底分离（任一环节 `<85 分` 精准驳回返工）**，用 **MCP 工具（手脚）** 补齐实时联网与硬规则校验，并把每次拦截到的新坑写回对应 `SKILL.md`，让整条生产线越拍越强。
+**`agentic-video-skills` 从架构层面根治这 4 个问题**：将视频流水线拆解为 **1 个控制面主控 + 7 个上下文隔离的专职子 Agent（含 `agent-07` 首尾复盘与立项军师）**，强制执行 **运动员与裁判员彻底分离（任一环节 `<85 分` 精准驳回返工）**，用 **MCP 工具（手脚）** 补齐实时联网与硬规则校验，并把每次拦截到的新坑写回对应 `SKILL.md`，让整条生产线越拍越强。
 
 ---
 
@@ -45,6 +47,10 @@
 
 ## 1 + 7 闭环专职 Agent 矩阵
 
+<p align="center">
+  <img src="./assets/architecture-banner.svg" alt="Agentic Video Skills 架构图" width="100%" />
+</p>
+
 | 角色 | Skill 文件 | 核心职责 | 必守硬护栏 |
 | :--- | :--- | :--- | :--- |
 | **00 · 主控大脑** | [`agent-00-orchestrator/SKILL.md`](./.agents/skills/agent-00-orchestrator/SKILL.md) | 纯控制面：先对齐唯一「灵魂」、管 WIP 限产、派发精简任务单 | 绝不越俎代庖改画面/文案；绝不接受运动员自评 |
@@ -60,7 +66,7 @@
 
 ## 零依赖 Python MCP Server
 
-`mcp_server/server.py` 仅依赖 **Python 3.10+ 标准库**（无需安装任何第三方依赖，无环境冲突），原生实现标准 MCP 协议（`initialize`、`notifications/initialized`、`ping`、`tools/list`、`tools/call`），直接暴露 4 个高价值工具：
+`mcp_server/server.py` 仅依赖 **Python 3.10+ 标准库**（无需安装任何第三方依赖，无环境冲突），原生实现标准 MCP 协议（`initialize`、`notifications/initialized`、`ping`、`tools/list`、`tools/call`），直接暴露 5 个高价值工具：
 
 1. **`fetch_search_autocomplete(seeds, lang)`**
    - 并发拉取 **YouTube / B站 / 百度 / Bing** 实时搜索下拉框联想词，自动展开「为什么 / 怎么」或「why / how」痛点问句。
@@ -81,16 +87,19 @@
 
 ---
 
-## 30 秒一键安装与挂载
+## 快速开始（30 秒一键安装与自检）
 
-### 1. 克隆并将 7 套 Skill 安装到你的视频项目
+### 1. 克隆并将 8 套 Skill（`agent-00` ~ `agent-07`）安装到你的视频项目
 
 ```bash
 git clone https://github.com/bobobo2026/agentic-video-skills.git
 cd agentic-video-skills
 
-# 一键安装 .agents/skills/ 到目标项目（可选同步软链到 .claude/skills/）
-bash scripts/install.sh /path/to/your-project
+# 一键安装全部 8 套 Skill 到目标项目 .agents/skills/
+./scripts/install.sh /path/to/your-project
+
+# 可选：同步创建 .claude/skills/ 软链以适配 Claude Code
+./scripts/install.sh /path/to/your-project --with-claude-link
 ```
 
 ### 2. 在 Claude Desktop / Cursor / Claude Code / Antigravity 中挂载 MCP
@@ -108,13 +117,18 @@ bash scripts/install.sh /path/to/your-project
 }
 ```
 
-### 3. 本地实跑测试与工作流演示
+### 3. 一行本地自检与工作流演示
 
 ```bash
-# 运行完整自动化单测（含真实 MCP stdio JSON-RPC 端到端握手测试）
+# 1）运行完整自动化单测（覆盖 5 个 MCP 工具 + 真实 stdio JSON-RPC 端到端握手）
 python3 -m unittest discover -s tests -v
 
-# 运行 6 环节 + <85 驳回闭环演示脚本
+# 2）一行 MCP `tools/list` 冒烟自检（正常应返回全部 5 个工具名）
+printf '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}\n' \
+  | python3 mcp_server/server.py \
+  | python3 -c 'import json,sys; print([t["name"] for t in json.load(sys.stdin)["result"]["tools"]])'
+
+# 3）运行多环节 + <85 分驳回闭环演示脚本
 python3 examples/run_6stage_workflow.py --demo
 ```
 

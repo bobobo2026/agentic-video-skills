@@ -24,7 +24,7 @@ fi
 mkdir -p "${TARGET_DIR}/.agents/skills"
 mkdir -p "${TARGET_DIR}/data"
 
-echo "==> Installing 7 universal agentic video skills into: ${TARGET_DIR}/.agents/skills/"
+echo "==> Installing 8 universal agentic video skills (agent-00 .. agent-07) into: ${TARGET_DIR}/.agents/skills/"
 for skill_dir in "${SRC_SKILLS}"/agent-*; do
   name="$(basename "${skill_dir}")"
   mkdir -p "${TARGET_DIR}/.agents/skills/${name}"

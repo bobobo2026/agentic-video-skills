@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="./assets/architecture-banner.svg" alt="Agentic Video Skills Architecture" width="100%" />
-
 # Agentic Video Skills
 
 **1 Orchestrator + 7 Specialized Stage Subagents + Closed-Loop Retro Flywheel + Self-Evolving `SKILL.md` + Zero-Dependency Python MCP Server**
@@ -12,6 +10,10 @@
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-F59E0B.svg?style=flat-square)](#-zero-dependency-mcp-server)
 
 **English** · [简体中文](./README_ZH.md)
+
+<br />
+
+<img src="./assets/l3-hero-demo.webp" alt="Agentic Video Skills 3D Multi-Agent Pipeline Demo" width="100%" />
 
 </div>
 
@@ -26,7 +28,7 @@ Asking a single monolithic AI session to *"research a topic, write a script, gen
 3. **Flat, Generic "2D Card Grid" Visuals**: Left unchecked, coding agents default to static rounded boxes with linear fade-ins instead of focal hierarchy, true camera motion, and tactile spring physics.
 4. **Grading Its Own Homework**: When the same agent that rendered the video also "reviews" it, it rationalizes clipped text, missing glyphs (`□`), bad audio loudness, and disk-bloating temp frame dumps.
 
-**`agentic-video-skills` fixes this at the architecture level**: it splits production into **1 Control-Plane Orchestrator + 6 isolated Stage Subagents**, enforces **Athlete/Referee separation** with a hard **`<85` score bounce-back loop**, pairs evolving **`SKILL.md` muscle memory** with a **zero-dependency MCP Server**, and automatically writes newly caught bugs back into the responsible skill so the studio gets permanently sharper with every episode.
+**`agentic-video-skills` fixes this at the architecture level**: it splits production into **1 Control-Plane Orchestrator + 7 isolated Stage Subagents** (including `agent-07` as the Stage-0 kickoff & post-publish retro strategist), enforces **Athlete/Referee separation** with a hard **`<85` score bounce-back loop**, pairs evolving **`SKILL.md` muscle memory** with a **zero-dependency MCP Server**, and automatically writes newly caught bugs back into the responsible skill so the studio gets permanently sharper with every episode.
 
 ---
 
@@ -44,6 +46,10 @@ Most AI repos pick only one side of the equation. Production video engineering n
 ---
 
 ## The 1 + 7 Closed-Loop Agent Roster
+
+<p align="center">
+  <img src="./assets/architecture-banner.svg" alt="Agentic Video Skills Architecture" width="100%" />
+</p>
 
 | Agent | Skill Path | Core Mandate | Key Guardrails |
 | :--- | :--- | :--- | :--- |
@@ -85,15 +91,17 @@ Most AI repos pick only one side of the equation. Production video engineering n
 
 ## 30-Second Quick Start
 
-### 1. Clone & Install Skills into Your Video Project
+### 1. Clone & One-Click Install Skills into Your Video Project
 
 ```bash
 git clone https://github.com/bobobo2026/agentic-video-skills.git
 cd agentic-video-skills
 
-# Install all 7 SKILL.md playbooks into your project's .agents/skills/
-# (and optionally symlink .claude/skills/ for Claude Code)
-bash scripts/install.sh /path/to/your-project
+# Install all 8 SKILL.md playbooks (agent-00 .. agent-07) into your project's .agents/skills/
+./scripts/install.sh /path/to/your-project
+
+# Optional: also create .claude/skills/ symlinks for Claude Code
+./scripts/install.sh /path/to/your-project --with-claude-link
 ```
 
 ### 2. Mount the Zero-Dependency MCP Server
@@ -111,13 +119,18 @@ Add this to your **Claude Desktop**, **Claude Code** (`.mcp.json`), **Cursor**, 
 }
 ```
 
-### 3. Verify Everything Locally
+### 3. One-Line Local Self-Check & Workflow Demo
 
 ```bash
-# Run the full unit test suite (including end-to-end MCP stdio JSON-RPC handshake)
+# 1) Run the full unit test suite (all 5 tools + end-to-end MCP stdio JSON-RPC handshake)
 python3 -m unittest discover -s tests -v
 
-# Try the runnable 6-stage + <85 bounce-back workflow demo
+# 2) One-line MCP stdio `tools/list` smoke check (should list all 5 tools)
+printf '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}\n' \
+  | python3 mcp_server/server.py \
+  | python3 -c 'import json,sys; print([t["name"] for t in json.load(sys.stdin)["result"]["tools"]])'
+
+# 3) Try the runnable multi-stage + <85 bounce-back workflow demo
 python3 examples/run_6stage_workflow.py --demo
 ```
 
@@ -134,19 +147,21 @@ agentic-video-skills/
 │   ├── agent-03-voice-sound/SKILL.md    # GPU mutex lock, Foley & -16 LUFS mastering
 │   ├── agent-04-visual-cover/SKILL.md   # v1.4 3D focus camera, springs & 16% CTR cover
 │   ├── agent-05-platform-copy/SKILL.md  # 5-platform native packaging & tag isolation
-│   └── agent-06-qa-eval/SKILL.md        # Independent <85 gatekeeper & skill evolution
+│   ├── agent-06-qa-eval/SKILL.md        # Independent <85 gatekeeper & skill evolution
+│   └── agent-07-retro-strategy/SKILL.md # Stage-0 kickoff & >=3-day retro strategist
 ├── assets/
+│   ├── l3-hero-demo.webp                # 3D multi-agent pipeline animated hero demo
 │   └── architecture-banner.svg          # Vector system architecture diagram
 ├── examples/
 │   ├── mcp-config.json                  # Drop-in MCP client config snippet
-│   └── run_6stage_workflow.py           # 6-stage pipeline + <85 bounce-back example
+│   └── run_6stage_workflow.py           # Multi-stage pipeline + <85 bounce-back example
 ├── mcp_server/
 │   ├── server.py                        # Zero-dep JSON-RPC 2.0 over stdio MCP server
-│   └── tools.py                         # 4 deterministic guardrail tools
+│   └── tools.py                         # 5 deterministic guardrail tools
 ├── scripts/
-│   └── install.sh                       # 30-second project installer
+│   └── install.sh                       # 30-second one-click project installer
 ├── tests/
-│   └── test_mcp_and_tools.py            # Automated tests for all 4 tools + MCP stdio
+│   └── test_mcp_and_tools.py            # Automated tests for all 5 tools + MCP stdio
 ├── LICENSE                              # MIT
 ├── README.md
 └── README_ZH.md
