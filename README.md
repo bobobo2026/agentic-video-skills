@@ -64,6 +64,17 @@ Most AI repos pick only one side of the equation. Production video engineering n
 
 ---
 
+## Standalone Production Kits & Drop-in Skills
+
+Battle-tested single-file Python stdlib modules + matching `SKILL.md` playbooks extracted from real production incidents (zero third-party dependencies):
+
+| Kit | Skill Playbook | Runnable Tool | What Pain It Kills |
+| :--- | :--- | :--- | :--- |
+| **Apple Silicon MLX Guard** | [`mlx-apple-silicon-guard/SKILL.md`](./.agents/skills/mlx-apple-silicon-guard/SKILL.md) | [`tools/mlx_guard.py`](./tools/mlx_guard.py) | Stops 24 GiB Mac `watchdogd` kernel panics & 20-swapfile OOMs when running local MLX TTS/LLM alongside headless Chromium (`fcntl.flock` GPU mutex + safe memory/cache/wired caps + preflight checks) |
+| **Zero-Popup Silent Upload** | [`silent-browser-upload/SKILL.md`](./.agents/skills/silent-browser-upload/SKILL.md) | [`tools/silent_browser_upload.py`](./tools/silent_browser_upload.py) | Zero-OAuth, zero-`NSOpenPanel` background Chrome file upload (`HTMLInputElement.prototype.click` interceptor + 2 MiB chunked `DataTransfer` across Shadow DOM/iframes + React controlled-input readback guard + `PIT-025` macOS lock-screen pre-gate) |
+
+---
+
 ## Zero-Dependency MCP Server
 
 `mcp_server/server.py` implements standard **MCP JSON-RPC 2.0 over `stdio`** (`initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`) using **Python 3.10+ standard library only** — no `pip install`, no fragile SDK version mismatches, instant cold start.

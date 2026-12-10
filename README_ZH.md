@@ -64,6 +64,17 @@
 
 ---
 
+## 独立工程避坑套件（单文件零依赖工具 + 专属 Skill）
+
+直接从一线生产事故抽离出来的即插即用套件（纯 Python 标准库，零第三方依赖，可单独拷贝使用）：
+
+| 套件名称 | 专属 Skill 规则卡 | 可直接运行的工具代码 | 根治什么真实惨案 |
+| :--- | :--- | :--- | :--- |
+| **Apple Silicon MLX 硬件锁** | [`mlx-apple-silicon-guard/SKILL.md`](./.agents/skills/mlx-apple-silicon-guard/SKILL.md) | [`tools/mlx_guard.py`](./tools/mlx_guard.py) | 根治 24GB Mac 跑本地 MLX 语音/模型叠加无头 Chrome 触发 `watchdogd` 整机重启与 20 个 swap 爆盘（`fcntl.flock` GPU 排他锁 + 安全显存/缓存/常驻上限 + 磁盘/swap 预检） |
+| **零弹窗静默浏览器上传器** | [`silent-browser-upload/SKILL.md`](./.agents/skills/silent-browser-upload/SKILL.md) | [`tools/silent_browser_upload.py`](./tools/silent_browser_upload.py) | 零 OAuth、零 macOS `NSOpenPanel` 弹窗的后台 Chrome 静默传片与定时守卫（拦截 `prototype.click` + 2MB 分块 `DataTransfer` 穿透 Shadow DOM/iframe + 受控时间框离焦回读防呆 + `PIT-025` 锁屏前置门禁） |
+
+---
+
 ## 零依赖 Python MCP Server
 
 `mcp_server/server.py` 仅依赖 **Python 3.10+ 标准库**（无需安装任何第三方依赖，无环境冲突），原生实现标准 MCP 协议（`initialize`、`notifications/initialized`、`ping`、`tools/list`、`tools/call`），直接暴露 5 个高价值工具：

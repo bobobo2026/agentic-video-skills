@@ -24,8 +24,9 @@ fi
 mkdir -p "${TARGET_DIR}/.agents/skills"
 mkdir -p "${TARGET_DIR}/data"
 
-echo "==> Installing 8 universal agentic video skills (agent-00 .. agent-07) into: ${TARGET_DIR}/.agents/skills/"
-for skill_dir in "${SRC_SKILLS}"/agent-*; do
+echo "==> Installing all drop-in skills from ${SRC_SKILLS} into: ${TARGET_DIR}/.agents/skills/"
+for skill_dir in "${SRC_SKILLS}"/*; do
+  [[ -d "${skill_dir}" && -f "${skill_dir}/SKILL.md" ]] || continue
   name="$(basename "${skill_dir}")"
   mkdir -p "${TARGET_DIR}/.agents/skills/${name}"
   cp "${skill_dir}/SKILL.md" "${TARGET_DIR}/.agents/skills/${name}/SKILL.md"
@@ -34,7 +35,8 @@ done
 
 if [[ "${WITH_CLAUDE_LINK}" == "true" ]]; then
   mkdir -p "${TARGET_DIR}/.claude/skills"
-  for skill_dir in "${SRC_SKILLS}"/agent-*; do
+  for skill_dir in "${SRC_SKILLS}"/*; do
+    [[ -d "${skill_dir}" && -f "${skill_dir}/SKILL.md" ]] || continue
     name="$(basename "${skill_dir}")"
     ln -sfn "../../.agents/skills/${name}" "${TARGET_DIR}/.claude/skills/${name}"
   done
